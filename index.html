@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>電腦時光機</title>
+<meta name="claude:search" content="電腦時光機是一款嚴肅遊戲，玩家搭時光機穿越電腦發展的五個世代，排出世代時間軸、到時光維修站依線索診斷各年代的電腦並決定怎麼升級，再到未來教室分類電腦在教育中的角色，最後完成 10 題精熟測驗。畫面是方格筆記本風格，有便利貼、紙膠帶與螢光筆標記。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#f3f4f8;--grid:#dde2ec;--ink:#27324a;--soft:#5b6478;--hl:#ffd968;--red:#d8574a;--blue:#3d6fd1;--green:#2f9e6b;--card:#fffdf6;--line:#cfd5e2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body::before{content:"";position:fixed;left:44px;top:0;bottom:0;width:2px;background:#f0a39a;opacity:.7;pointer-events:none}
+.wrap{max-width:1120px;margin:0 auto;padding:18px max(16px,4vw) 48px max(56px,6vw)}
+h1,h2,h3,.hand{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:4px 0 6px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 8px}
+h3{font-size:20px;margin:0 0 6px}
+.mark{background:linear-gradient(transparent 55%,var(--hl) 55%,var(--hl) 92%,transparent 92%);padding:0 4px}
+.tag{font-size:14px;color:var(--soft);letter-spacing:.02em}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:10px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:9px 16px;min-height:44px;box-shadow:3px 3px 0 var(--ink);transition:transform .08s}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.primary{background:var(--ink);color:#fff}
+button.ghost{box-shadow:none;border-color:var(--line);background:rgba(255,255,255,.7)}
+button[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+nav.steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+nav.steps button{box-shadow:none;border-color:var(--line);background:rgba(255,255,255,.8);font-size:15px}
+nav.steps button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+nav.steps button.done::after{content:" ✓";color:var(--green)}
+nav.steps button.on.done::after{color:#9ef0c7}
+.sheet{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px clamp(16px,3vw,30px);box-shadow:0 10px 24px rgba(39,50,74,.10);margin-bottom:22px}
+.tape{position:absolute;top:-12px;width:110px;height:26px;background:rgba(255,217,104,.75);transform:rotate(-3deg);left:28px}
+.tape.b{background:rgba(160,185,235,.7);left:auto;right:36px;transform:rotate(4deg)}
+.note{background:#fff3b8;border-left:5px solid var(--hl);padding:10px 14px;border-radius:4px;margin:12px 0}
+.note.red{background:#fde4e0;border-color:var(--red)}
+.note.green{background:#dff3e8;border-color:var(--green)}
+.note.blue{background:#e3ebfb;border-color:var(--blue)}
+.row{display:grid;gap:16px}
+@media(min-width:860px){.row.two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.row.side{grid-template-columns:minmax(0,1fr) 300px}}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.stat{background:#fff;border:1px dashed var(--line);border-radius:8px;padding:6px 12px;font-size:15px}
+.stat b{font-size:18px}
+/* cards */
+.pool,.slots,.parts,.machines,.bins{display:grid;gap:12px}
+.pool{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px;text-align:center;cursor:pointer;box-shadow:3px 3px 0 rgba(39,50,74,.25);transition:transform .15s;user-select:none;min-height:44px}
+.card:hover{transform:translateY(-2px)}
+.card.sel{outline:4px solid var(--hl);transform:rotate(-2deg) scale(1.03)}
+.card.used{opacity:.4}
+.card svg{width:64px;height:52px;display:block;margin:0 auto 4px}
+.card .t{font-weight:700}
+.card .s{font-size:13px;color:var(--soft)}
+.slots{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:700px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{min-height:150px;border:2px dashed var(--soft);border-radius:10px;background:rgba(255,255,255,.6);padding:8px;text-align:center;cursor:pointer;position:relative}
+.slot .n{font-family:"LXGW WenKai TC",sans-serif;font-size:20px;font-weight:700}
+.slot .y{font-size:13px;color:var(--soft)}
+.slot.ok{border:2px solid var(--green);background:#e6f6ee}
+.slot.bad{border:2px solid var(--red);background:#fde8e4;animation:shake .4s}
+.slot .card{margin-top:6px;box-shadow:none;cursor:pointer}
+.track{height:8px;background:linear-gradient(90deg,#c9a8ff,#7fb4ff,#7fe0c0,#ffd968,#ff9d8a);border-radius:4px;margin:12px 0 6px}
+.machines{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.mach{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:10px;text-align:center;cursor:pointer;position:relative;min-height:170px}
+.mach .screen{height:64px;border-radius:8px;background:#2c3446;margin:6px 0;display:grid;place-items:center;color:#7f8aa3;font-family:"LXGW WenKai TC",sans-serif;font-size:15px;transition:background .3s}
+.mach.ok .screen{background:#1f6f52;color:#d9ffe9}
+.mach.bad{animation:shake .45s}
+.mach.bad .screen{background:#8a2c24;color:#ffd9d3}
+.mach.sel{outline:4px solid var(--hl)}
+.parts{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.bins{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.bin{border:2px dashed var(--soft);border-radius:12px;padding:12px;min-height:140px;background:rgba(255,255,255,.7);cursor:pointer}
+.bin h3{display:flex;align-items:center;gap:8px}
+.bin .chip{display:block;background:#e6f6ee;border:1px solid var(--green);border-radius:8px;padding:6px 8px;margin:6px 0;font-size:14px}
+.scen{text-align:left}
+.lamps{display:flex;gap:6px;margin:6px 0}
+.lamp{width:22px;height:22px;border-radius:50%;background:#d9dde6;border:2px solid var(--ink)}
+.lamp.on{background:var(--hl);box-shadow:0 0 12px var(--hl)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s ease-out}
+/* quiz */
+.opts{display:grid;gap:10px;margin:12px 0}
+.opts button{text-align:left;box-shadow:2px 2px 0 rgba(39,50,74,.3)}
+.opts button.right{background:#dff3e8;border-color:var(--green)}
+.opts button.wrong{background:#fde4e0;border-color:var(--red)}
+.bar{height:16px;background:#e5e8ef;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.cert{border:3px double var(--ink);padding:24px;text-align:center;background:#fffaf0;border-radius:6px}
+.avatars{display:flex;gap:12px;flex-wrap:wrap}
+.av{width:118px;text-align:center;cursor:pointer;border:2px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+.av.sel{border-color:var(--ink);outline:4px solid var(--hl)}
+.av svg{width:72px;height:72px}
+input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--ink);border-radius:8px;min-height:44px;width:min(320px,100%)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.hero svg{width:100%;height:auto;max-height:320px}
+.goal{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.goal .bx{flex:none;width:24px;height:24px;border:2px solid var(--red);border-radius:4px;display:grid;place-items:center;color:var(--red);font-weight:700}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;z-index:9;max-width:90vw;font-size:15px}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){.wrap{padding-left:20px}body::before{left:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="tag">嚴肅遊戲｜G04｜數位學習概論</div>
+    <h1><span class="mark">電腦時光機</span></h1>
+    <div class="hand" style="font-size:19px;color:var(--soft)">穿越五個世代，修好電腦，也弄懂電腦怎麼走進教室</div>
+  </div>
+  <div class="tools">
+    <span class="stat">提示用量 <b id="hintCount">0</b></span>
+    <button class="ghost" id="soundBtn" type="button">音效：開</button>
+  </div>
+</header>
+<nav class="steps" id="steps"></nav>
+<main id="main"></main>
+</div>
+<div class="toast hidden" id="toast"></div>
+<script>
+{
+/* ---------- 資料 ---------- */
+const ERAS=[
+ {g:1,name:'第一代',years:'約 1946–1958',part:'真空管',ex:'ENIAC：體積像一個房間、耗電大、容易過熱',icon:'tube'},
+ {g:2,name:'第二代',years:'約 1959–1964',part:'電晶體',ex:'電晶體取代真空管：更小、更省電、更可靠',icon:'tran'},
+ {g:3,name:'第三代',years:'約 1965–1970',part:'積體電路（IC）',ex:'把許多電晶體做在一片晶片上',icon:'ic'},
+ {g:4,name:'第四代',years:'約 1971 至今',part:'超大型積體電路與微處理器',ex:'一顆 CPU 晶片就是電腦的大腦，個人電腦普及',icon:'cpu'},
+ {g:5,name:'第五代',years:'發展中',part:'人工智慧與網路',ex:'讓電腦能學習、推理，並透過網路連結彼此',icon:'ai'}];
+
+const ROLE_ITEMS=[
+ {t:'因材網依答題結果出下一題，並馬上給回饋',a:'tutor',why:'電腦負責出題、判斷與回饋，就像一位家教。'},
+ {t:'英文單字 App 反覆練習，答錯就再出現一次',a:'tutor',why:'電腦主導練習與回饋，屬於「家教」角色。'},
+ {t:'用文書軟體寫報告、用試算表算分數',a:'tool',why:'電腦幫助學習者完成工作，屬於「工具」角色。'},
+ {t:'用簡報軟體做小組成果發表',a:'tool',why:'簡報軟體是幫忙表達與呈現的「工具」。'},
+ {t:'學生用 Scratch 寫程式，讓角色走出迷宮',a:'tutee',why:'學生「教」電腦怎麼做，電腦是被教的「學生」。'},
+ {t:'學生一步步設定指令，教機器人分類垃圾',a:'tutee',why:'學生要想清楚步驟再教給電腦，電腦扮演「學生」。'}];
+const ROLES=[{k:'tutor',n:'家教 Tutor',d:'電腦教學生：出題、回饋'},{k:'tool',n:'工具 Tool',d:'電腦幫學生做事'},{k:'tutee',n:'學生 Tutee',d:'學生教電腦：寫程式'}];
+const MODE_ITEMS=[
+ {t:'疫情期間，老師在家、學生在家，用視訊上同步課程',a:'dist',why:'師生在不同地點，透過網路上課，是「遠距教學」。'},
+ {t:'在家看大學開的 MOOCs 線上課程影片，自己安排進度',a:'dist',why:'師生分隔兩地、非同步學習，也是「遠距教學」。'},
+ {t:'在教室上課時，全班用平板作答，老師即時看到結果',a:'tech',why:'師生在同一間教室，只是用科技輔助，是「科技支援學習」。'},
+ {t:'老師在教室用電子白板播放動畫說明電腦世代',a:'tech',why:'人在同一個教室，用科技幫助理解，是「科技支援學習」。'}];
+const MODES=[{k:'tech',n:'科技支援學習',d:'師生在一起，用科技輔助'},{k:'dist',n:'遠距教學',d:'師生分隔兩地，透過網路'}];
+const BANK=[
+ {o:1,q:'電腦的「世代」主要是依照什麼來劃分？',c:['電腦的外型大小','使用的關鍵電子元件','電腦出現的年份','電腦的價格'],a:1,e:'世代是看關鍵元件技術；年代只是大約的參考。'},
+ {o:1,q:'第一代電腦使用的關鍵元件是？',c:['電晶體','積體電路','真空管','微處理器'],a:2,e:'第一代使用真空管，體積大、耗電又容易過熱。'},
+ {o:1,q:'哪一個元件取代了真空管，讓電腦變小又省電？',c:['電晶體','打孔卡片','齒輪','積體電路'],a:0,e:'第二代電腦以電晶體取代真空管。'},
+ {o:1,q:'把許多電晶體做在一片晶片上，是第幾代電腦的特色？',c:['第一代','第二代','第三代','第五代'],a:2,e:'第三代使用積體電路（IC）。'},
+ {o:1,q:'下列世代順序何者正確？',c:['真空管→積體電路→電晶體','電晶體→真空管→微處理器','真空管→電晶體→積體電路→微處理器','積體電路→真空管→電晶體'],a:2,e:'元件愈來愈小、整合度愈來愈高。'},
+ {o:1,q:'「新世代出現後，舊技術就完全消失」這句話對嗎？',c:['對，舊技術馬上被淘汰','不對，舊技術可能仍在特定領域使用'],a:1,e:'世代是主流技術的轉變，舊技術不一定完全消失。'},
+ {o:2,q:'學生用 Scratch 寫程式讓角色移動，電腦扮演什麼角色？',c:['家教','工具','學生'],a:2,e:'學生教電腦怎麼做，電腦是「學生 Tutee」。'},
+ {o:2,q:'線上練習系統依答題情形自動出題與回饋，電腦扮演什麼角色？',c:['家教','工具','學生'],a:0,e:'電腦出題並回饋，是「家教 Tutor」。'},
+ {o:2,q:'用試算表統計全班成績，電腦扮演什麼角色？',c:['家教','工具','學生'],a:1,e:'電腦幫忙完成工作，是「工具 Tool」。'},
+ {o:2,q:'在教室裡用平板做即時問答，屬於哪一種？',c:['科技支援學習','遠距教學'],a:0,e:'師生在同一地點，是科技支援學習。'},
+ {o:2,q:'「遠距教學」最主要的特徵是？',c:['一定要用平板上課','師生分隔在不同地點，透過媒體或網路學習','一定是同步視訊','只要用到電腦就算'],a:1,e:'關鍵是師生在不同地點；可以同步，也可以非同步。'},
+ {o:2,q:'「上課有用到科技就是遠距教學」這句話對嗎？',c:['對','不對，教室內使用科技屬於科技支援學習'],a:1,e:'科技支援學習可以發生在一般教室裡。'}];
+
+/* ---------- 狀態 ---------- */
+let S={step:'home',done:{},hints:0,av:0,name:'',sound:true,log:[],
+ l1:{slots:[null,null,null,null,null],tries:0,sel:null,pool:null,t0:0,won:false},
+ l2:{cur:null,part:1,w:0,fixed:[],tries:0,won:false},
+ l3:{place:{},wrong:{},sel:null,won:false},
+ q:{ids:null,i:0,ans:[],retry:null,best:0}};
+try{const b=+localStorage.getItem('tm_best');if(b)S.q.best=b}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function log(level,item,ok,note){S.log.push({level,item,ok,note:note||'',t:new Date().toLocaleTimeString('zh-TW',{hour12:false})});save()}
+function save(){window.claude?.hot?.snapshot?.(()=>S)}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hidden'),2600)}
+
+/* ---------- 音效 ---------- */
+let AC=null;
+function sfx(k){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ const seq={ok:[[660,.08],[880,.12]],bad:[[220,.18],[160,.2]],win:[[523,.1],[659,.1],[784,.1],[1047,.22]],tap:[[440,.04]],hint:[[600,.08],[500,.1]]}[k];
+ let t=AC.currentTime;seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=k==='bad'?'sawtooth':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.9})}catch(e){}}
+
+/* ---------- 圖示 ---------- */
+function icon(k){const S='stroke="#27324a" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+ const m={
+ tube:`<svg viewBox="0 0 64 52"><path d="M22 34V16a10 10 0 0 1 20 0v18z" fill="#fff3b8" ${S}/><path d="M26 34v8M32 34v8M38 34v8M18 34h28" ${S}/><path d="M27 22h10M29 27h6" stroke="#d8574a" stroke-width="2.5"/></svg>`,
+ tran:`<svg viewBox="0 0 64 52"><path d="M20 12h24v16a12 12 0 0 1-24 0z" fill="#dbe6fb" ${S}/><path d="M25 38v10M32 40v8M39 38v10" ${S}/></svg>`,
+ ic:`<svg viewBox="0 0 64 52"><rect x="18" y="12" width="28" height="28" rx="3" fill="#2c3446" ${S}/><path d="M24 8v4M32 8v4M40 8v4M24 40v4M32 40v4M40 40v4M14 20h4M14 32h4M46 20h4M46 32h4" ${S}/></svg>`,
+ cpu:`<svg viewBox="0 0 64 52"><rect x="14" y="8" width="36" height="36" rx="4" fill="#cfe9dd" ${S}/><rect x="24" y="18" width="16" height="16" rx="2" fill="#2f9e6b" ${S}/><path d="M20 4v4M28 4v4M36 4v4M44 4v4M20 44v4M28 44v4M36 44v4M44 44v4M10 14h4M10 24h4M10 34h4M50 14h4M50 24h4M50 34h4" ${S}/></svg>`,
+ ai:`<svg viewBox="0 0 64 52"><circle cx="32" cy="26" r="9" fill="#ffd968" ${S}/><circle cx="10" cy="12" r="4" ${S}/><circle cx="54" cy="12" r="4" ${S}/><circle cx="10" cy="42" r="4" ${S}/><circle cx="54" cy="42" r="4" ${S}/><path d="M14 14l11 7M50 14l-11 7M14 40l11-7M50 40l-11-7" ${S}/></svg>`,
+ gear:`<svg viewBox="0 0 64 52"><circle cx="26" cy="26" r="10" fill="#eee" ${S}/><circle cx="26" cy="26" r="3" ${S}/><path d="M26 10v5M26 37v5M10 26h5M37 26h5M15 15l3 3M34 34l3 3M15 37l3-3M34 18l3-3" ${S}/><circle cx="46" cy="38" r="6" ${S}/></svg>`,
+ card:`<svg viewBox="0 0 64 52"><path d="M10 10h40l6 6v26H10z" fill="#fff3b8" ${S}/><path d="M18 20v4M24 26v4M30 18v4M36 28v4M42 22v4M18 32v4" ${S}/></svg>`,
+ robot:`<svg viewBox="0 0 64 52"><rect x="16" y="12" width="32" height="26" rx="6" fill="#dbe6fb" ${S}/><circle cx="26" cy="24" r="3" fill="#27324a"/><circle cx="38" cy="24" r="3" fill="#27324a"/><path d="M27 31h10M32 6v6" ${S}/></svg>`};
+ return m[k]||''}
+function avatar(i){const c=['#ffd968','#9fc3ff','#ffb4a6'][i],h=['M20 30q16-22 32 0','M18 32h36l-6-12H24z','M22 20l8 10 4-12 6 12 6-10'];
+ return `<svg viewBox="0 0 72 72"><circle cx="36" cy="40" r="22" fill="${c}" stroke="#27324a" stroke-width="2.5"/><path d="${h[i]}" fill="#27324a"/><circle cx="29" cy="42" r="3" fill="#27324a"/><circle cx="43" cy="42" r="3" fill="#27324a"/><path d="M30 51q6 5 12 0" stroke="#27324a" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="22" y="36" width="28" height="0" /></svg>`}
+const AVN=['時空偵探','電路博士','未來探險家'];
+
+/* ---------- 導覽 ---------- */
+const STEPS=[['home','出發準備'],['l1','第一關 時光隧道'],['l2','第二關 時光維修站'],['l3','第三關 未來教室'],['quiz','精熟測驗'],['end','學習成果']];
+function unlocked(k){return k==='home'||k==='l1'||(k==='l2'&&S.done.l1)||(k==='l3'&&S.done.l2)||(k==='quiz'&&S.done.l3)||(k==='end'&&S.done.quiz)}
+function nav(){$('steps').innerHTML=STEPS.map(([k,n])=>`<button type="button" data-go="${k}" class="${S.step===k?'on':''} ${S.done[k]?'done':''}" ${unlocked(k)?'':'disabled'}>${n}</button>`).join('');
+ $('hintCount').textContent=S.hints;$('soundBtn').textContent='音效：'+(S.sound?'開':'關')}
+function go(k){if(!unlocked(k))return;S.step=k;render();window.scrollTo({top:0,behavior:'smooth'})}
+function render(){nav();({home:vHome,l1:vL1,l2:vL2,l3:vL3,quiz:vQuiz,end:vEnd})[S.step]();save()}
+
+/* ---------- 首頁 ---------- */
+function vHome(){
+ $('main').innerHTML=`<div class="row two">
+ <section class="sheet"><span class="tape"></span>
+  <h2><span class="mark">出發前：這趟旅程要學會什麼？</span></h2>
+  <div class="goal"><span class="bx">1</span><div><b>電腦五個世代</b>：依序排出世代，說出每一代的關鍵元件。</div></div>
+  <div class="goal"><span class="bx">2</span><div><b>電腦在教育中的角色</b>：分辨家教、工具、學生三種角色，以及「科技支援學習」和「遠距教學」。</div></div>
+  <div class="note"><b>玩法：</b>每一關先「預測」→ 動手操作 → 看回饋 → 修正後過關。答錯會先給提示，再給補充說明，第三次才公布答案。三關都完成後進行 10 題測驗，<b>80 分以上</b>就能拿到時光旅人證書。</div>
+  <h3 style="margin-top:14px">選一位旅伴</h3>
+  <div class="avatars">${AVN.map((n,i)=>`<div class="av ${S.av===i?'sel':''}" data-av="${i}" role="button" tabindex="0">${avatar(i)}<div class="hand">${n}</div></div>`).join('')}</div>
+  <p style="margin:14px 0 6px"><label for="nm">你的名字（會寫在證書上）</label><br><input type="text" id="nm" maxlength="20" value="${esc(S.name)}" placeholder="例如：小明"></p>
+  <p><button class="primary" type="button" data-go="l1">啟動時光機 →</button></p>
+  <p class="tag">年代為教學上的大約劃分；遊戲情境為教學簡化。</p>
+ </section>
+ <section class="sheet hero"><span class="tape b"></span>
+  <svg viewBox="20 90 380 230" role="img" aria-label="時光機與五個世代的元件">
+   <path d="M30 250 Q210 150 390 250" stroke="#27324a" stroke-width="3" fill="none" stroke-dasharray="8 8"/>
+   ${ERAS.map((e,i)=>{const x=50+i*80,y=250-Math.sin((i+.5)/5*Math.PI)*92;return `<g transform="translate(${x-32} ${y-60})"><circle cx="32" cy="26" r="30" fill="#fff" stroke="#27324a" stroke-width="2"/>${icon(e.icon).replace('<svg','<svg x="0" y="0" width="64" height="52"')}<text x="32" y="78" text-anchor="middle" font-size="15" font-family="LXGW WenKai TC" fill="#27324a">${e.name}</text></g>`}).join('')}
+   <g transform="translate(150 255)"><rect x="0" y="0" width="120" height="52" rx="26" fill="#ffd968" stroke="#27324a" stroke-width="3"/><circle cx="34" cy="26" r="13" fill="#fff" stroke="#27324a" stroke-width="3"/><path d="M34 18v8l6 4" stroke="#d8574a" stroke-width="3" fill="none"/><text x="56" y="32" font-size="16" font-family="LXGW WenKai TC" fill="#27324a">時光機</text></g>
+  </svg>
+  <div class="hand" style="text-align:center;color:var(--red)">← 依序穿越五個世代，每一站都有任務等著你！</div>
+ </section></div>`;
+ document.querySelectorAll('[data-av]').forEach(el=>el.onclick=()=>{S.av=+el.dataset.av;sfx('tap');vHome();save()});
+ $('nm').oninput=e=>{S.name=e.target.value;save()};
+}
+
+/* ---------- 第一關 ---------- */
+function hintBox(tries,msgs){if(!tries)return '';const i=Math.min(tries,3)-1;return `<div class="note ${i===2?'red':'blue'} pop"><b>${['提示','補充說明','公布答案'][i]}：</b>${msgs[i]}</div>`}
+function vL1(){const L=S.l1;if(!L.pool)L.pool=shuffle(ERAS.map(e=>e.g));if(!L.t0)L.t0=Date.now();
+ const placed=L.slots.filter(Boolean).length;
+ $('main').innerHTML=`<section class="sheet"><span class="tape"></span>
+ <h2><span class="mark">第一關｜時光隧道</span></h2>
+ <p>時光門被打亂了！先<b>點一張元件卡</b>，再<b>點時間軸上的位置</b>放進去。五張都放好後按「檢查順序」。想一想：元件是愈來愈大，還是愈來愈小？</p>
+ <div class="stats"><span class="stat">已放 <b>${placed}</b> / 5</span><span class="stat">檢查次數 <b>${L.tries}</b></span></div>
+ <h3>元件卡</h3>
+ <div class="pool">${L.pool.map(g=>{const e=ERAS[g-1];const used=L.slots.includes(g);return `<div class="card ${L.sel===g?'sel':''} ${used?'used':''}" data-card="${g}" role="button" tabindex="0">${icon(e.icon)}<div class="t">${e.part}</div><div class="s">${e.ex}</div></div>`}).join('')}</div>
+ <div class="track"></div>
+ <div class="slots">${L.slots.map((g,i)=>{const st=L.checked?(g===i+1?'ok':'bad'):'';return `<div class="slot ${L.won?'ok':(L.mark&&L.mark[i]===false?'bad':'')}" data-slot="${i}" role="button" tabindex="0"><div class="n">${ERAS[i].name}</div><div class="y">${ERAS[i].years}</div>${g?`<div class="card">${icon(ERAS[g-1].icon)}<div class="t" style="font-size:14px">${ERAS[g-1].part}</div></div>`:'<div class="y" style="margin-top:30px">（點這裡放入）</div>'}</div>`}).join('')}</div>
+ ${L.won?'':hintBox(L.tries,['觀察元件的大小與整合程度：從會發熱的大燈泡，到小小的晶片，最後是會學習、會連網的電腦。','真空管 → 電晶體 → 積體電路（很多電晶體在一片晶片上）→ 微處理器 → 人工智慧與網路。紅框是放錯的位置。','正確順序：第一代真空管、第二代電晶體、第三代積體電路、第四代超大型積體電路與微處理器、第五代人工智慧與網路。'])}
+ ${L.won?`<div class="note green pop"><b>時光門開啟！</b>你發現了：世代是依<b>關鍵元件</b>劃分，元件愈來愈小、速度愈來愈快、價格愈來愈低。${'★'.repeat(L.stars)}${'☆'.repeat(3-L.stars)}</div>`:''}
+ <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="primary" type="button" id="chk" ${placed<5||L.won?'disabled':''}>檢查順序</button><button type="button" id="clr" ${L.won?'disabled':''}>清空重排</button>${L.won?'<button class="primary" type="button" data-go="l2">前往第二關 →</button>':''}</p>
+ </section>`;
+ document.querySelectorAll('[data-card]').forEach(el=>el.onclick=()=>{L.sel=+el.dataset.card;sfx('tap');vL1();save()});
+ document.querySelectorAll('[data-slot]').forEach(el=>el.onclick=()=>{if(L.won)return;const i=+el.dataset.slot;L.mark=null;
+  if(L.sel){const j=L.slots.indexOf(L.sel);if(j>=0)L.slots[j]=null;L.slots[i]=L.sel;L.sel=null;sfx('tap')}else if(L.slots[i]){L.slots[i]=null}vL1();save()});
+ $('chk').onclick=()=>{L.tries++;const ok=L.slots.every((g,i)=>g===i+1);L.mark=L.slots.map((g,i)=>g===i+1);
+  log('第一關','排序第 '+L.tries+' 次',ok,ok?'':'對了 '+L.mark.filter(Boolean).length+' 個');
+  if(ok){L.won=true;L.stars=L.tries===1?3:L.tries<=3?2:1;S.done.l1=true;sfx('win')}else{S.hints++;sfx('bad');if(L.tries>=3){L.slots=[1,2,3,4,5];L.mark=null}}
+  render()};
+ $('clr').onclick=()=>{L.slots=[null,null,null,null,null];L.mark=null;vL1();save()};
+}
+
+/* ---------- 第二關 ---------- */
+const GN=['第一代','第二代','第三代','第四代','第五代'];
+const TK=[
+ {who:'1952 年・大學研究室',story:'「我們的電腦占滿整個房間，耗電量驚人，裡面常有零件像燈泡一樣燒掉，機房熱得受不了。」',
+  q1:{q:'先診斷：這台電腦是第幾代？',c:GN,a:0,h:'像燈泡一樣、會發熱的元件是什麼？',s:'會發熱、像燈泡的元件是真空管，那是最早的電子電腦使用的元件。'},
+  q2:{q:'要讓它變小、變省電、不再常燒壞，應該升級成哪種元件？',c:['更多真空管','電晶體','齒輪與槓桿','打孔卡片'],a:1,h:'下一個世代用什麼取代了真空管？',s:'電晶體體積小、耗電少、也比較不會燒壞，第二代電腦就是用它取代真空管。'}},
+ {who:'1962 年・銀行',story:'「電腦已經比以前小很多、也省電了，但一塊電路板上要一顆一顆焊上很多小元件，組裝又慢又容易出錯。」',
+  q1:{q:'先診斷：這台電腦是第幾代？',c:GN,a:1,h:'比真空管小、要一顆一顆焊上去的元件是？',s:'一顆一顆的小元件是電晶體，屬於第二代電腦。'},
+  q2:{q:'怎麼改進，才不用一顆一顆焊？',c:['把許多電晶體做在一片晶片上（積體電路）','改回使用真空管','把電腦做得更大','多請幾位工程師'],a:0,h:'能不能把很多元件「整合」在一起？',s:'積體電路（IC）把許多電晶體做在同一片晶片上，第三代電腦因此更小、更可靠。'}},
+ {who:'1969 年・公司',story:'「我們用了積體電路，但電腦還是很貴、要放在公司機房。希望以後一般家庭和學校也能有一台自己的電腦。」',
+  q1:{q:'先診斷：這台電腦是第幾代？',c:GN,a:2,h:'題目說它已經使用哪一種元件？',s:'使用積體電路的是第三代電腦。'},
+  q2:{q:'哪一項技術讓個人電腦普及？',c:['微處理器：一顆晶片就是電腦的大腦','換成電晶體','人工智慧','打孔卡片'],a:0,h:'把整個運算核心做在「一顆」晶片上……',s:'超大型積體電路做出的微處理器（CPU），讓電腦變得便宜、輕巧，個人電腦開始普及，這是第四代。'}},
+ {who:'現在・國小教室',story:'「我們的電腦用的是微處理器，速度很快。老師希望電腦能聽懂學生說的話，還能依每個人的程度推薦題目。」',
+  q1:{q:'先診斷：這台電腦是第幾代？',c:GN,a:3,h:'使用微處理器的個人電腦是哪一代？',s:'微處理器屬於第四代電腦。'},
+  q2:{q:'要做到「聽懂、會學習、能推薦」，需要往哪個方向發展？',c:['人工智慧與網路','更大的機殼','換回積體電路','更多的打孔卡片'],a:0,h:'能「學習」和「推理」的電腦是哪一代的目標？',s:'第五代電腦的目標是人工智慧與網路，讓電腦能學習、推理並互相連結。'}},
+ {who:'迷思工單・二手電腦店',story:'「這台電腦外殼非常大、看起來很舊，老闆說：『這麼大，一定是第一代！』」',
+  q1:{q:'老闆的判斷對嗎？',c:['對，體積大就是第一代','不一定，要看裡面用的是什麼元件'],a:1,h:'劃分世代的依據是什麼？',s:'世代是依「關鍵元件」劃分，外型大小和看起來新舊都只是參考。'},
+  q2:{q:'打開一看，裡面是一顆微處理器。它其實是第幾代？',c:GN,a:3,h:'微處理器是哪一代的關鍵元件？',s:'使用微處理器的是第四代電腦，外殼大小不能決定世代。'}},
+ {who:'迷思工單・音響行',story:'「客人問：『現在都第五代了，真空管應該完全找不到了吧？』可是店裡的高級音響還在用真空管。」',
+  q1:{q:'客人說的對嗎？',c:['對，新世代出現後舊技術就完全消失','不對，舊技術仍可能在特定地方使用'],a:1,h:'「世代」代表的是主流，還是全部？',s:'世代是主流技術的轉變，舊技術不一定完全消失，例如部分音響仍使用真空管。'},
+  q2:{q:'那「第幾代」說的是什麼？',c:['當時電腦主要使用的關鍵元件','電腦的顏色','電腦的價格','電腦的重量'],a:0,h:'回想第一關，五張卡片上寫的是什麼？',s:'每個世代代表當時電腦主要使用的關鍵元件。'}}];
+function vL2(){const L=S.l2;if(L.cur==null){L.cur=0;L.part=1;L.w=0;L.fixed=[]}
+ const t=TK[L.cur],Q=L.part===1?t.q1:t.q2,done=L.fixed.length===TK.length;
+ const msg=L.msg;
+ $('main').innerHTML=`<section class="sheet"><span class="tape"></span>
+ <h2><span class="mark">第二關｜時光維修站</span></h2>
+ <p>修好了時光門，各個年代的客人送來<b>維修工單</b>。每張工單要先<b>診斷</b>電腦是第幾代，再決定<b>怎麼升級</b>。最後兩張是「迷思工單」，小心別被說服了！</p>
+ <div class="stats"><span class="stat">已修好 <b>${L.fixed.length}</b> / ${TK.length}</span><span class="stat">誤判次數 <b>${L.tries||0}</b></span></div>
+ <div class="row side"><div>
+ ${done?`<div class="note green pop"><b>六張工單全部完成！</b>你能從線索判斷世代，也知道每一代是怎麼被下一代改進的：真空管 → 電晶體 → 積體電路 → 微處理器 → 人工智慧與網路。</div><p><button class="primary" type="button" data-go="l3">前往第三關 →</button></p>`:`
+  <div class="card" style="text-align:left;cursor:default;transform:rotate(-.5deg)">
+   <div class="tag">工單 ${L.cur+1}／${TK.length}・${t.who}</div>
+   <p class="hand" style="font-size:20px;margin:8px 0">${t.story}</p>
+   <div class="mach ${L.flash==='ok'?'ok':''} ${L.flash==='bad'?'bad':''}" style="cursor:default;min-height:0;max-width:340px;margin:8px 0"><div class="screen">${L.flash==='bad'?'冒火花！判斷錯誤':L.part===2?'診斷完成，等待升級':'等待診斷'}</div></div>
+   <h3 style="margin-top:10px">${L.part===1?'步驟 1':'步驟 2'}：${Q.q}</h3>
+   <div class="opts">${Q.c.map((c,i)=>`<button type="button" data-a="${i}" ${L.reveal!=null||(msg&&msg.ok)?'disabled':''} class="${L.reveal===i||(msg&&msg.ok&&i===Q.a)?'right':''}">${'ABCDE'[i]}. ${c}</button>`).join('')}</div>
+   ${msg?`<div class="note ${msg.ok?'green':msg.lv===3?'red':'blue'} pop">${msg.t}</div>`:''}
+   ${L.reveal!=null||msg&&msg.ok?`<p><button class="primary" type="button" id="nx2">${L.part===1?'下一步：決定怎麼升級 →':'下一張工單 →'}</button></p>`:''}
+  </div>`}
+ </div><div>
+  <h3>工單列表</h3>
+  ${TK.map((x,i)=>`<div class="card" style="text-align:left;cursor:default;margin-bottom:8px;padding:8px 10px;${i===L.cur&&!done?'outline:3px solid var(--hl)':''};${L.fixed.includes(i)?'background:#e6f6ee;border-color:var(--green)':''}"><div class="t" style="font-size:14px">${i+1}. ${x.who}</div><div class="s">${L.fixed.includes(i)?'已修好':i===L.cur&&!done?'處理中':'等待中'}</div></div>`).join('')}
+ </div></div>
+ </section>`;
+ document.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>{const i=+el.dataset.a;
+  if(i===Q.a){L.msg={ok:true,t:'<b>'+(L.part===1?'診斷正確！':'修好了！電腦重新啟動。')+'</b>'+Q.s};L.flash='ok';sfx('ok');log('第二關',t.who+'：'+Q.q,true)}
+  else{L.w++;L.tries=(L.tries||0)+1;S.hints++;L.flash='bad';sfx('bad');log('第二關',t.who+'：'+Q.q,false,'選了 '+Q.c[i]);
+   L.msg=L.w===1?{lv:1,t:'<b>提示：</b>'+Q.h}:L.w===2?{lv:2,t:'<b>補充說明：</b>'+Q.s}:{lv:3,t:'<b>公布答案：</b>正確答案是「'+Q.c[Q.a]+'」。'+Q.s};
+   if(L.w>=3)L.reveal=Q.a}
+  vL2();save()});
+ if($('nx2'))$('nx2').onclick=()=>{L.msg=null;L.flash=null;L.w=0;L.reveal=null;
+  if(L.part===1){L.part=2}else{L.fixed.push(L.cur);L.part=1;L.cur=Math.min(L.cur+1,TK.length-1);if(L.fixed.length===TK.length){L.won=true;S.done.l2=true;sfx('win')}}
+  render()};
+}
+
+/* ---------- 第三關 ---------- */
+function vL3(){const L=S.l3;const all=[...ROLE_ITEMS.map((x,i)=>({...x,id:'r'+i,set:'role'})),...MODE_ITEMS.map((x,i)=>({...x,id:'m'+i,set:'mode'}))];
+ if(!L.order)L.order=shuffle(ROLE_ITEMS.map((x,i)=>'r'+i)).concat(shuffle(MODE_ITEMS.map((x,i)=>'m'+i)));
+ const it=id=>all.find(x=>x.id===id);const doneN=Object.keys(L.place).length;const partB=ROLE_ITEMS.every((x,i)=>L.place['r'+i]);
+ const show=L.order.filter(id=>!L.place[id]&&(id[0]==='r'||partB));
+ const bins=(partB?MODES:ROLES);
+ $('main').innerHTML=`<section class="sheet"><span class="tape"></span>
+ <h2><span class="mark">第三關｜未來教室</span></h2>
+ <p>${partB?'<b>B 區：</b>判斷每個情境是「科技支援學習」還是「遠距教學」。':'<b>A 區：</b>電腦在教室裡扮演什麼角色？'}先<b>點一張情境卡</b>，再<b>點正確的區域</b>。每放對一張，教室就亮一盞燈。</p>
+ <div class="lamps">${all.map(x=>`<span class="lamp ${L.place[x.id]?'on':''}"></span>`).join('')}</div>
+ <div class="stats"><span class="stat">完成 <b>${doneN}</b> / ${all.length}</span><span class="stat">放錯次數 <b>${Object.values(L.wrong).reduce((a,b)=>a+b,0)}</b></span></div>
+ <div class="row side"><div>
+  <div class="bins" style="grid-template-columns:repeat(auto-fit,minmax(${partB?220:180}px,1fr))">${bins.map(b=>`<div class="bin" data-b="${b.k}" role="button" tabindex="0"><h3>${b.k==='tutee'||b.k==='tutor'||b.k==='tool'?icon({tutor:'robot',tool:'cpu',tutee:'ic'}[b.k]).replace('<svg','<svg style="width:40px;height:32px"'):''}${b.n}</h3><div class="tag">${b.d}</div>${all.filter(x=>L.place[x.id]===b.k).map(x=>`<span class="chip">${x.t}</span>`).join('')}</div>`).join('')}</div>
+  ${partB?`<p class="tag" style="margin-top:10px">A 區已完成：${ROLES.map(r=>r.n+' '+all.filter(x=>L.place[x.id]===r.k).length+' 張').join('、')}</p>`:''}
+ </div><div>
+  <h3>情境卡</h3>
+  ${show.length?show.map(id=>{const x=it(id);return `<div class="card scen ${L.sel===id?'sel':''}" data-s="${id}" role="button" tabindex="0" style="margin-bottom:10px">${x.t}</div>`}).join(''):'<div class="note green">全部完成！</div>'}
+ </div></div>
+ ${L.msg?`<div class="note ${L.msg.ok?'green':'red'} pop">${L.msg.t}</div>`:''}
+ ${L.won?`<div class="note green pop"><b>未來教室全部點亮！</b>你已經能分辨電腦的三種角色，也知道遠距教學的關鍵是「師生在不同地點」。</div><p><button class="primary" type="button" data-go="quiz">進入精熟測驗 →</button></p>`:''}
+ </section>`;
+ document.querySelectorAll('[data-s]').forEach(el=>el.onclick=()=>{L.sel=el.dataset.s;sfx('tap');vL3();save()});
+ document.querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>{if(!L.sel)return;const x=it(L.sel),b=el.dataset.b;
+  if(x.a===b){L.place[x.id]=b;L.msg={ok:true,t:'<b>答對了！</b>'+x.why};sfx('ok');log('第三關',x.t,true)}
+  else{L.wrong[x.id]=(L.wrong[x.id]||0)+1;S.hints++;const w=L.wrong[x.id];const nm=[...ROLES,...MODES].find(r=>r.k===x.a).n;
+   L.msg={ok:false,t:w===1?'<b>再想想：</b>這個情境裡，是誰在主導？電腦在做什麼？':w===2?'<b>補充說明：</b>'+(x.set==='role'?'家教＝電腦出題回饋；工具＝電腦幫忙做事；學生＝學生教電腦。':'遠距教學看的是「師生是否在不同地點」，不是有沒有用科技。'):'<b>公布答案：</b>應放在「'+nm+'」。'+x.why};
+   if(w>=3)L.place[x.id]=x.a;sfx('bad');log('第三關',x.t,false,'放到 '+b)}
+  L.sel=null;if(all.every(y=>L.place[y.id])){L.won=true;S.done.l3=true;sfx('win')}render()});
+}
+
+/* ---------- 測驗 ---------- */
+function newQuiz(ids){const Q=S.q;Q.ids=ids||[...shuffle(BANK.map((b,i)=>i).filter(i=>BANK[i].o===1)).slice(0,5),...shuffle(BANK.map((b,i)=>i).filter(i=>BANK[i].o===2)).slice(0,5)];Q.ids=shuffle(Q.ids);Q.i=0;Q.ans=[];Q.pick=null}
+function vQuiz(){const Q=S.q;if(!Q.ids)newQuiz();
+ if(Q.i>=Q.ids.length)return vResult();
+ const b=BANK[Q.ids[Q.i]];const picked=Q.pick;
+ $('main').innerHTML=`<section class="sheet"><span class="tape"></span>
+ <h2><span class="mark">精熟測驗</span></h2>
+ <div class="stats"><span class="stat">第 <b>${Q.i+1}</b> / ${Q.ids.length} 題</span><span class="stat">目標 ${b.o}</span><span class="stat">80 分以上為精熟</span></div>
+ <div class="bar"><i style="width:${Q.i/Q.ids.length*100}%"></i></div>
+ <h3 style="margin-top:16px;font-size:22px">${b.q}</h3>
+ <div class="opts">${b.c.map((c,i)=>`<button type="button" data-o="${i}" class="${picked!=null?(i===b.a?'right':(i===picked?'wrong':'')):''}" ${picked!=null?'disabled':''}>${'ABCD'[i]}. ${c}</button>`).join('')}</div>
+ ${picked!=null?`<div class="note ${picked===b.a?'green':'red'} pop"><b>${picked===b.a?'答對了！':'答錯了。'}</b>${b.e}</div><p><button class="primary" type="button" id="nx">${Q.i+1<Q.ids.length?'下一題 →':'看結果 →'}</button></p>`:''}
+ </section>`;
+ document.querySelectorAll('[data-o]').forEach(el=>el.onclick=()=>{Q.pick=+el.dataset.o;const ok=Q.pick===b.a;Q.ans.push({id:Q.ids[Q.i],ok});sfx(ok?'ok':'bad');log('測驗',b.q,ok);vQuiz();save()});
+ if($('nx'))$('nx').onclick=()=>{Q.i++;Q.pick=null;vQuiz();save()};
+}
+function vResult(){const Q=S.q;const n=Q.ans.length,c=Q.ans.filter(a=>a.ok).length,sc=Math.round(c/n*100);
+ const by=o=>{const a=Q.ans.filter(x=>BANK[x.id].o===o);return a.length?Math.round(a.filter(x=>x.ok).length/a.length*100):0};
+ const pass=sc>=80;if(n===10&&sc>S.q.best){S.q.best=sc;try{localStorage.setItem('tm_best',sc)}catch(e){}}
+ if(pass&&!S.done.quiz){S.done.quiz=true;sfx('win')}
+ const wrong=Q.ans.filter(a=>!a.ok);
+ $('main').innerHTML=`<section class="sheet"><span class="tape"></span>
+ <h2><span class="mark">測驗結果：${sc} 分</span></h2>
+ <div class="note ${pass?'green':'red'}"><b>${pass?'達到精熟！':'還差一點'}</b>${pass?'你已經可以領取時光旅人證書。':'正確率需 80% 以上。可以只重做錯題，或回到關卡複習後重新測驗。'}</div>
+ <div class="row two"><div>
+  <p>目標 1：電腦五個世代</p><div class="bar"><i style="width:${by(1)}%"></i></div><p class="tag">${by(1)}%</p>
+  <p>目標 2：教育角色與遠距教學</p><div class="bar"><i style="width:${by(2)}%;background:var(--green)"></i></div><p class="tag">${by(2)}%</p>
+  <p class="tag">最高紀錄：${S.q.best} 分</p>
+ </div><div>${wrong.length?`<h3>需要加強的題目</h3>${wrong.map(w=>`<div class="note">${BANK[w.id].q}<br><span class="tag">${BANK[w.id].e}</span></div>`).join('')}`:'<div class="note green">全部答對，太厲害了！</div>'}</div></div>
+ <p style="display:flex;gap:10px;flex-wrap:wrap">${wrong.length&&!pass?'<button type="button" id="rw">只重做錯題</button>':''}<button type="button" id="rq">重新抽題測驗</button>${pass?'<button class="primary" type="button" data-go="end">領取證書 →</button>':`<button type="button" data-go="l1">回第一關複習</button>`}</p>
+ </section>`;
+ if($('rw'))$('rw').onclick=()=>{const keep=Q.ans.filter(a=>a.ok);const ids=wrong.map(w=>w.id);Q.ids=keep.map(a=>a.id).concat(ids);Q.i=keep.length;Q.ans=keep;Q.pick=null;vQuiz();save()};
+ $('rq').onclick=()=>{newQuiz();vQuiz();save()};
+ nav();
+}
+
+/* ---------- 成果 ---------- */
+function vEnd(){const Q=S.q;const sc=Math.round(Q.ans.filter(a=>a.ok).length/Math.max(1,Q.ans.length)*100);
+ const rows=S.log.slice(-60).reverse();
+ $('main').innerHTML=`<div class="row two"><section class="sheet"><span class="tape"></span>
+  <div class="cert"><div class="tag">G04 嚴肅遊戲・電腦時光機</div>
+   <h2 style="margin:8px 0">時光旅人證書</h2>${avatar(S.av).replace('<svg','<svg style="width:96px;height:96px"')}
+   <p class="hand" style="font-size:22px;margin:6px 0">${esc(S.name||AVN[S.av])}</p>
+   <p>完成三關任務，精熟測驗 <b>${sc}</b> 分，<br>已能說出電腦五個世代與電腦在教育中的角色。</p>
+   <p class="tag">${new Date().toLocaleDateString('zh-TW')}</p></div>
+  <p style="margin-top:14px">本次共使用提示 <b>${S.hints}</b> 次。</p>
+  <p><button type="button" id="again">重新開始旅程</button></p>
+ </section>
+ <section class="sheet"><span class="tape b"></span><h3>學習紀錄（最近 60 筆）</h3>
+  <p class="tag">紀錄每一次操作的對錯，可供老師了解學習歷程。</p>
+  <p><button type="button" id="cp">複製紀錄</button></p>
+  <div class="scroll"><table><thead><tr><th>時間</th><th>關卡</th><th>內容</th><th>結果</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.t}</td><td>${r.level}</td><td>${esc(r.item)}</td><td style="color:${r.ok?'var(--green)':'var(--red)'}">${r.ok?'正確':'錯誤'}${r.note?'（'+esc(r.note)+'）':''}</td></tr>`).join('')}</tbody></table></div>
+ </section></div>`;
+ $('cp').onclick=async()=>{const txt=['時間\t關卡\t內容\t結果',...S.log.map(r=>[r.t,r.level,r.item,r.ok?'正確':'錯誤'].join('\t'))].join('\n');try{await navigator.clipboard.writeText(txt);toast('已複製學習紀錄')}catch(e){toast('無法複製，請手動選取表格')}};
+ $('again').onclick=()=>{const keep={av:S.av,name:S.name,sound:S.sound,best:S.q.best};S=fresh();Object.assign(S,{av:keep.av,name:keep.name,sound:keep.sound});S.q.best=keep.best;go('home')};
+}
+function fresh(){return {step:'home',done:{},hints:0,av:0,name:'',sound:true,log:[],l1:{slots:[null,null,null,null,null],tries:0,sel:null,pool:null,t0:0,won:false},l2:{cur:null,part:1,w:0,fixed:[],tries:0,won:false},l3:{place:{},wrong:{},sel:null,won:false},q:{ids:null,i:0,ans:[],retry:null,best:0}}}
+
+/* ---------- 啟動 ---------- */
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&!g.disabled){sfx('tap');go(g.dataset.go)}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
+$('soundBtn').onclick=()=>{S.sound=!S.sound;nav();save();if(S.sound)sfx('tap')};
+function start(d){if(d&&d.step){S=Object.assign(fresh(),d);if(!Array.isArray(S.l2.fixed))S.l2=fresh().l2}render()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+window.__S=()=>S;window.__B=BANK;
+}
+</script>
+</body>
+</html>
