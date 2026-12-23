@@ -226,7 +226,7 @@ const CODEX=[
  {k:'dist',n:'遠距教學',i:'ai',rep:'視訊課、MOOCs',f:'師生在不同地點',tip:'同步和非同步都算遠距教學。'}];
 const BADGES=[
  {k:'b1',n:'一次到位',i:'tube',d:'第一關一次就排對'},
- {k:'b2',n:'機房達人',i:'cpu',d:'五個年代都一次達成'},
+ {k:'b2',n:'機房達人',i:'cpu',d:'兩個年代都一次達成'},
  {k:'b3',n:'人氣老師',i:'robot',d:'放學時還有 4 顆愛心'},
  {k:'b4',n:'競速達人',i:'gear',d:'限時挑戰答對 10 題以上'},
  {k:'b5',n:'圖鑑收藏家',i:'card',d:'收集全部 10 張圖鑑'},
@@ -302,7 +302,7 @@ function vHome(){
   <h3>這趟旅程要學會</h3>
   <div class="goal"><span class="bx">1</span><div><b>電腦五個世代</b>：依序排出世代，說出每一代的關鍵元件。</div></div>
   <div class="goal"><span class="bx">2</span><div><b>電腦在教育中的角色</b>：分辨家教、工具、學生三種角色，以及「科技支援學習」和「遠距教學」。</div></div>
-  <div class="note"><b>你的任務：</b>① 重新排好時光隧道 → ② 經營五個年代的機房 → ③ 代課當一天老師 → ④ 打敗時光蟲。最後要打中牠 <b>8 次以上</b>（80 分）才算成功。沿路還能收集 <b>10 張圖鑑</b>和 <b>6 枚徽章</b>。</div>
+  <div class="note"><b>你的任務：</b>① 重新排好時光隧道 → ② 經營兩個年代的機房 → ③ 代課當一天老師 → ④ 打敗時光蟲。最後要打中牠 <b>8 次以上</b>（80 分）才算成功。沿路還能收集 <b>10 張圖鑑</b>和 <b>6 枚徽章</b>。</div>
   ${S.done.l1||S.l1.tries?`<div class="note blue"><b>已保留上次的進度。</b>可以從上方選單繼續，或 <button type="button" class="ghost" id="rst">重新開始</button></div>`:''}
   <h3 style="margin-top:14px">選一位旅伴</h3>
   <div class="avatars">${AVN.map((n,i)=>`<div class="av ${S.av===i?'sel':''}" data-av="${i}" role="button" tabindex="0">${avatar(i)}<div class="hand">${n}</div></div>`).join('')}</div>
@@ -356,34 +356,25 @@ const MOD={
  tran:{n:'電晶體',i:'tran',c:3,w:1,h:.8,p:20},
  ic:{n:'積體電路',i:'ic',c:8,w:1,h:.6,p:40},
  cpu:{n:'微處理器',i:'cpu',c:30,w:1,h:.5,p:80},
- ai:{n:'AI 晶片',i:'ai',c:10,w:2,h:1,p:100},
  box:{n:'超大機殼',i:'box',c:0,w:0,h:0,p:5}};
 const PCAP=18;
 const CH=[
- {k:'g1',y:'1950 年',who:'大學研究室',job:'算出明天的天氣',story:'「聽說你們有會計算的機器？請在時間內幫我算出明天的天氣！」',need:110,t:45,n:8,cash:110,parts:['tube','box'],
-  tip:'算力不夠就多裝幾支，太熱就灑水降溫，燒掉的要趕快點它換新。',
-  found:r=>`這一章燒掉了 <b>${r.burn}</b> 支真空管，機房最高 <b>${r.max}°C</b>。真空管能計算，但很熱、很耗電、又常常壞，這就是<b>第一代電腦</b>的煩惱。`},
- {k:'g2',y:'1960 年',who:'銀行',job:'算完全部客戶的帳',story:'「客戶愈來愈多，舊機器根本算不完。你們的新零件可以試試看嗎？」',need:400,t:40,n:8,cash:130,parts:['tube','tran','box'],
-  tip:'電力最多只能撐 6 支真空管。裝一個新零件，比較看看耗電和發熱。',
-  found:r=>`換成電晶體後，機房最高只有 <b>${r.max}°C</b>。<b>第二代電腦</b>用電晶體取代真空管：更小、更省電、也不容易壞。`},
- {k:'g3',y:'1968 年',who:'太空中心',job:'算出太空船的航線',story:'「太空船要出發了！機房只有這麼大，沒辦法再加位子，但計算量是以前的好幾倍。」',need:1400,t:40,n:8,cash:240,parts:['tube','tran','ic','box'],
-  tip:'8 個位子全裝電晶體也不夠快。有沒有零件能在一個位子裡做更多事？',
-  found:()=>'一樣大的位子，算力卻變成好幾倍，因為<b>積體電路</b>把很多電晶體做進同一片晶片。這就是<b>第三代電腦</b>。'},
- {k:'g4',y:'1977 年',who:'一般家庭',job:'在書桌上跑得動遊戲和文書',story:'「我也想要一台自己的電腦！可是我家書桌很小，只放得下 2 個零件。」',need:1600,t:40,n:2,cash:180,parts:['tube','tran','ic','cpu','box'],
+ {ks:['g1','g2'],y:'1960 年',who:'銀行',job:'算完全部客戶的帳',story:'「機房裡還是舊的真空管，又熱又常壞，帳都算不完！聽說有新零件，可以幫我換換看嗎？」',need:240,t:30,n:8,cash:100,parts:['tube','tran','box'],
+  tip:'電力最多只能撐 6 支真空管，算力一定不夠。點真空管的位子，可以直接換成電晶體。',
+  found:r=>`${r.burn?`這次燒掉了 <b>${r.burn}</b> 支真空管。`:''}<b>第一代電腦</b>用真空管，很熱、很耗電、又常常壞；<b>第二代電腦</b>換成電晶體，更小、更省電，也不容易壞。`},
+ {ks:['g3','g4','g5'],y:'1977 年',who:'一般家庭',job:'在書桌上跑得動遊戲和文書',story:'「我也想要一台自己的電腦！可是我家書桌很小，只放得下 2 個零件。」',need:1000,t:25,n:2,cash:180,parts:['tran','ic','cpu','box'],
   tip:'只有 2 個位子，每一個都要非常強才行。',
-  found:()=>'一顆<b>微處理器</b>就抵得過以前整個機房。電腦終於能放上書桌，<b>第四代電腦</b>讓個人電腦走進家庭。'},
- {k:'g5',y:'現在',who:'國小教室',job:'聽懂每個學生說的話',story:'「小朋友講話的方式都不一樣，沒辦法一條一條寫規則。電腦能不能自己愈學愈會？」',need:4000,t:45,n:2,cash:220,parts:['tran','ic','cpu','ai','box'],
-  tip:'有一種晶片一開始很慢，但會愈跑愈快。',
-  found:()=>'AI 晶片一開始比微處理器還慢，但看過的資料愈多就愈厲害。<b>第五代電腦</b>的方向，就是讓電腦<b>會學習、會推理</b>。'}];
+  found:()=>'<b>第三代</b>的積體電路把很多電晶體做進同一片晶片；<b>第四代</b>的微處理器更厲害，一顆就抵得過以前整個機房，電腦才能放上書桌、走進家庭。'}];
 let G=null,GT=null;
 function stopLab(){clearInterval(GT);GT=null;if(G)G.run=false}
 function labNew(){const L=S.l2,c=CH[L.ch];stopLab();
+ if(!L.slots&&L.ch===0){L.slots=Array(8).fill(null).map((_,i)=>i<5?{k:'tube'}:null);L.known.tube=1}
  if(!L.slots||L.slots.length!==c.n){(L.slots||[]).forEach(m=>{if(m&&!m.x)L.cash+=MOD[m.k].p});L.slots=Array(c.n).fill(null)}
  L.slots=L.slots.map(m=>m&&!m.x?{k:m.k}:null);
  if(!L.paid){L.cash=Math.max(L.cash+40,c.cash);L.paid=true}
  G={run:false,t:c.t,T:25,w:0,need:Math.round(c.need*(L.fail>=3?.65:1)),cool:0,burn:0,max:25,end:null}}
 const labSum=f=>S.l2.slots.reduce((a,m)=>a+(m&&!m.x?f(m):0),0);
-const labC=m=>m.k==='ai'?Math.min(120,10+(m.age||0)*3):MOD[m.k].c;
+const labC=m=>MOD[m.k].c;
 function vL2(){const L=S.l2;
  if(L.won&&L.view!=='play')return labDone();
  if(!G||G.ch!==L.ch){labNew();G.ch=L.ch}
@@ -401,7 +392,7 @@ function vL2(){const L=S.l2;
  <div class="act">${G.end?'':`<button class="primary" type="button" id="gr" ${G.run?'disabled':''}>${G.run?'運轉中…':'開機運轉 ▶'}</button><button type="button" id="gf">灑水降溫</button>`}<span class="stat">經費 <b>$${L.cash}</b></span><span class="stat">目前算力 <b id="gc">0</b>／秒</span></div></div>
  ${G.end?labEnd(c):`
  <h3>零件店${news.length&&L.ch?'<span class="new">有新零件</span>':''}</h3>
- <div class="shop">${c.parts.map(k=>{const m=MOD[k];return `<button type="button" data-p="${k}" class="${L.sel===k?'sel':''}">${icon(m.i)}<b>${m.n}</b><span>$${m.p}</span><small>${L.known[k]?(k==='box'?'算力 0，只有外殼很大':`算力 ${k==='ai'?'10→120':m.c}・耗電 ${m.w}・發熱 ${m.h}`):'裝一個才知道效果'}</small></button>`}).join('')}</div>
+ <div class="shop">${c.parts.map(k=>{const m=MOD[k];return `<button type="button" data-p="${k}" class="${L.sel===k?'sel':''}">${icon(m.i)}<b>${m.n}</b><span>$${m.p}</span><small>${L.known[k]?(k==='box'?'算力 0，只有外殼很大':`算力 ${m.c}・耗電 ${m.w}・發熱 ${m.h}`):'裝一個才知道效果'}</small></button>`}).join('')}</div>
  <h3>${c.n===2?'書桌':'機房'}（${c.n} 個位子）</h3>
  <div class="rack ${c.n===2?'two':''}" id="rack">${labRack()}</div>
  <p class="tag">先選零件，再點位子安裝。點已安裝的零件可以拆下來，錢會全部退還。</p>
@@ -423,7 +414,7 @@ function labClick(i){const L=S.l2,m=L.slots[i],k=L.sel;if(G.end)return;
  if(L.cash+back<MOD[k].p){toast('經費不夠');sfx('bad');return}
  if(pw+MOD[k].w>PCAP){toast('電力不夠，再裝就會跳電！');sfx('bad');return}
  L.cash+=back-MOD[k].p;L.slots[i]={k,age:0};sfx('ok');
- if(!L.known[k]){L.known[k]=1;toast(k==='box'?'外殼很大，但算力是 0。大不等於厲害！':k==='ai'?'AI 晶片：一開始很慢，會愈跑愈快':`${MOD[k].n}：算力 ${MOD[k].c}、耗電 ${MOD[k].w}、發熱 ${MOD[k].h}`)}
+ if(!L.known[k]){L.known[k]=1;toast(k==='box'?'外殼很大，但算力是 0。大不等於厲害！':`${MOD[k].n}：算力 ${MOD[k].c}、耗電 ${MOD[k].w}、發熱 ${MOD[k].h}`)}
  vL2();save()}
 function labHud(){if(!$('gw'))return;const c=CH[S.l2.ch],pc=Math.min(100,G.w/G.need*100),set=(b,v,col)=>{$(b).style.width=v+'%';if(col)$(b).style.background=col};
  $('gw').textContent=Math.floor(pc);set('gwb',pc);$('gt').textContent=Math.ceil(G.t);set('gtb',G.t/c.t*100);
@@ -439,7 +430,7 @@ function labTick(){if($('codex').open)return;const L=S.l2,d=.25;let ch=false;
  if(G.w>=G.need)labOver(true);else if(G.t<=0)labOver(false)}
 function labOver(ok){const L=S.l2,c=CH[L.ch];stopLab();G.end=ok?'win':'lose';
  log('第二關',c.y+' '+c.who+'：'+c.job,ok,ok?'剩 '+Math.floor(G.t)+' 秒':'完成 '+Math.floor(G.w/G.need*100)+'%');
- if(ok){sfx('win');collect(c.k)}else{L.fail++;L.tries++;S.hints++;sfx('bad')}
+ if(ok){sfx('win');collect(...c.ks)}else{L.fail++;L.tries++;S.hints++;sfx('bad')}
  render()}
 function labEnd(c){return G.end==='win'?`<div class="note green pop"><b>任務完成！你發現了：</b>${c.found(G)}</div><p><button class="primary" type="button" id="gn">${S.l2.ch<CH.length-1?'前往下一個年代 →':'完成機房任務 →'}</button></p>`
  :`<div class="note red pop"><b>時間到，只完成 ${Math.floor(G.w/G.need*100)}%。</b>${G.burn?`這次燒掉 ${G.burn} 支真空管，最高 ${G.max}°C。`:''}調整一下零件，再試一次！</div><p><button class="primary" type="button" id="gy">重新挑戰</button></p>`}
@@ -448,7 +439,7 @@ function labNext(){const L=S.l2;L.fail=0;L.paid=false;L.sel=null;
  render();window.scrollTo({top:0})}
 function labDone(){const L=S.l2;$('main').innerHTML=`<section class="sheet"><span class="tape"></span>
  <h2><span class="mark">第二關｜時光機房</span></h2>
- <div class="note green pop"><b>五個年代的客人都滿意了！</b> ${starTxt(L.stars||1)}<br>同樣的工作，零件愈換愈小，算力卻愈來愈強。決定電腦是第幾代的，是裡面的<b>關鍵元件</b>，不是外殼有多大。</div>
+ <div class="note green pop"><b>兩個年代的客人都滿意了！</b> ${starTxt(L.stars||1)}<br>同樣的工作，零件愈換愈小，算力卻愈來愈強。再下一步，就是會學習、會推理的<b>第五代：人工智慧</b>。決定電腦是第幾代的，是裡面的<b>關鍵元件</b>，不是外殼有多大。</div>
  <div class="talk"><b>時光蟲偷偷說</b><p class="hand">「都第五代了，真空管應該全部消失了吧？嘿嘿……」</p><p>別上當！現在還有高級音響在用真空管。新世代是「主流換了」，舊技術不一定會消失。</p></div>
  <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="primary" type="button" data-go="l3">前往第三關 →</button><button type="button" id="gre">再玩一次機房</button></p></section>`;
  $('gre').onclick=()=>{const k=L.stars;S.l2=fresh().l2;S.l2.known=L.known;S.done.l2=true;G=null;render()}}
@@ -633,7 +624,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 $('cxBtn').onclick=openCodex;
 $('soundBtn').onclick=()=>{S.sound=!S.sound;nav();save();if(S.sound)sfx('tap')};
 function start(d){if(!(d&&d.v===VER)){try{d=JSON.parse(localStorage.getItem('tm_state'));if(d)d.step='home'}catch(e){d=null}}
- if(d&&d.v===VER){S=Object.assign(fresh(),d);S.race.on=false;S.race.cur=false}
+ if(d&&d.v===VER){S=Object.assign(fresh(),d);S.race.on=false;S.race.cur=false;if(!S.l2.won&&(S.l2.ch>=CH.length||(S.l2.slots||[]).some(m=>m&&!MOD[m.k])))S.l2=fresh().l2}
  try{S.q.best=Math.max(S.q.best,+localStorage.getItem('tm_best')||0)}catch(e){}render()}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 window.__S=()=>S;window.__B=BANK;window.__R=RACE;window.__lab=()=>G;window.__day=()=>D;window.__N=NEEDS;window.__E=EVS;
